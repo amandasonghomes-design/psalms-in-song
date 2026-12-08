@@ -72,15 +72,6 @@ h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif}
 .spot-actions{display:flex;flex-direction:column;gap:10px}
 .note{font-size:13.5px;color:var(--ink-soft);line-height:1.5}
 
-/* CONTROLS */
-.controls{position:sticky;top:10px;z-index:20;background:var(--paper);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);margin-top:28px}
-.searchrow{display:flex;gap:10px;flex-wrap:wrap}
-.search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px}
-.search input{border:0;outline:0;background:transparent;font:inherit;color:var(--ink);width:100%;min-height:44px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;min-height:40px}
-.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
-
 /* SONG LIST FRAME — the Psalm cards live inside their own scrollable frame,
    so visitors scroll through the songs inside this box instead of scrolling
    the whole page. The cards themselves are unchanged; only the scrolling
@@ -133,8 +124,8 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
    bottom of the screen, so it no longer stretches across the whole page.
    On phones it simply takes the screen width minus the side margins.
    The iframe lives in this one fixed bar and is never reloaded while it
-   sits there, so the song keeps playing while the visitor scrolls,
-   searches, or reads. While the embed starts, a "Now Playing" cover
+   sits there, so the song keeps playing while the visitor scrolls
+   or reads. While the embed starts, a "Now Playing" cover
    (pause badge + equalizer, no play button) hides the embed's own play
    button, so one tap on a card is all anyone ever needs. */
 .player{position:fixed;left:12px;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;background:var(--paper-solid);border:1px solid var(--gold-pale);border-radius:12px;box-shadow:0 10px 28px rgba(30,46,74,.24);padding:6px;display:none;max-width:500px;margin:0 auto}
@@ -240,19 +231,9 @@ body.has-player{padding-bottom:196px}
     </div>
   </div>
 
-  <div class="controls">
-    <div class="searchrow">
-      <label class="search">
-        <span aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="Search — try “shepherd”, “refuge”, or 23…" aria-label="Search Psalms">
-      </label>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="Filter by theme"></div>
-  </div>
-
   <div class="song-frame" id="songFrame" tabindex="0" role="region" aria-label="Psalm songs — scroll inside this frame to browse all 140 songs">
     <div class="grid" id="grid"></div>
-    <div class="empty" id="empty">No Psalm matches that search yet. Try another word, or clear the filters.</div>
+    <div class="empty" id="empty">No Psalms to show yet.</div>
   </div>
 
   <section class="about" id="about">
@@ -598,39 +579,22 @@ var PSALMS = [
 
 var grid=document.getElementById('grid'), emptyEl=document.getElementById('empty'),
     songFrame=document.getElementById('songFrame'),
-    searchEl=document.getElementById('search'), chipsEl=document.getElementById('chips'),
     player=document.getElementById('player'), playerTitle=document.getElementById('playerTitle'),
     playerSub=document.getElementById('playerSub'), embedWrap=document.getElementById('embedWrap'),
     playerOverlay=document.getElementById('playerOverlay'), overlayTitle=document.getElementById('overlayTitle'),
     modalBack=document.getElementById('modalBack'), modalNum=document.getElementById('modalNum'),
     modalTitle=document.getElementById('modalTitle'), modalRef=document.getElementById('modalRef'),
     modalVerses=document.getElementById('modalVerses'), modalPlay=document.getElementById('modalPlay');
-var activeTheme='All', modalPsalm=null, nowKey=null, overlayTimers=[];
+var modalPsalm=null, nowKey=null, overlayTimers=[];
 var endTimer=null, nowId=null, nowLabel='';
-
-var themes=['All'].concat(Array.from(new Set(PSALMS.map(function(p){return p.theme;}))));
-themes.forEach(function(th){
-  var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=th;
-  b.setAttribute('aria-pressed', th==='All'?'true':'false');
-  b.addEventListener('click',function(){
-    activeTheme=th;
-    chipsEl.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed', c.textContent===th?'true':'false');});
-    render();
-  });
-  chipsEl.appendChild(b);
-});
 
 function excerpt(p){ return p.verses.map(function(v){return v[1];}).join(' '); }
 
 function render(){
-  var q=(searchEl.value||'').trim().toLowerCase();
   if(songFrame) songFrame.scrollTop=0;
   grid.innerHTML='';
   var shown=0;
   PSALMS.forEach(function(p){
-    if(activeTheme!=='All' && p.theme!==activeTheme) return;
-    var hay=('psalm '+p.n+' '+p.t+' '+p.theme+' '+excerpt(p)).toLowerCase();
-    if(q && hay.indexOf(q)===-1) return;
     shown++;
     var s=SONGS[p.n];
     var lines='<div class="song-line"><span class="song-name">“'+s.title+'”</span>'
@@ -655,7 +619,6 @@ function render(){
   });
   emptyEl.style.display = shown? 'none':'block';
 }
-searchEl.addEventListener('input',render);
 
 function clearOverlayTimers(){ overlayTimers.forEach(function(t){ clearTimeout(t); }); overlayTimers=[]; }
 function hideOverlay(){ playerOverlay.classList.add('hide'); }
@@ -683,7 +646,7 @@ function play(p, alt){
   showOverlay('Psalm '+p.n+' — '+songTitle);
   /* Load (or swap) the Suno embed player in the fixed bottom bar. The iframe
      lives outside the grid and modal, so the song keeps playing while the
-     visitor scrolls, searches, filters, or reads a Psalm.
+     visitor scrolls or reads a Psalm.
      The ?autoplay=1 parameter is what makes ONE click enough: Suno's embed
      player reads that flag from its own address and starts the song by
      itself about a second after it loads — no second click on the player's
