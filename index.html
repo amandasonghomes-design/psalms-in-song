@@ -81,6 +81,20 @@ h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;min-height:40px}
 .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
 
+/* SONG LIST FRAME — the Psalm cards live inside their own scrollable frame,
+   so visitors scroll through the songs inside this box instead of scrolling
+   the whole page. The cards themselves are unchanged; only the scrolling
+   moves in here. This keeps About Michael just a few swipes away, even when
+   the list grows to 150 songs. */
+.song-frame{margin-top:20px;border:1px solid var(--line);border-radius:var(--radius);background:rgba(255,255,255,.45);box-shadow:var(--shadow);padding:14px;max-height:min(720px,78svh);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--gold-light) transparent}
+@media (prefers-color-scheme: dark){.song-frame{background:rgba(255,255,255,.04)}}
+.song-frame::-webkit-scrollbar{width:10px}
+.song-frame::-webkit-scrollbar-track{background:transparent}
+.song-frame::-webkit-scrollbar-thumb{background:var(--gold-light);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+.song-frame:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.song-frame .grid{margin-top:0}
+.song-frame .empty{padding:28px 16px}
+
 /* GRID */
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -220,8 +234,10 @@ body.has-player{padding-bottom:118px}
     <div class="chips" id="chips" role="group" aria-label="Filter by theme"></div>
   </div>
 
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty">No Psalm matches that search yet. Try another word, or clear the filters.</div>
+  <div class="song-frame" id="songFrame" tabindex="0" role="region" aria-label="Psalm songs — scroll inside this frame to browse all the songs">
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">No Psalm matches that search yet. Try another word, or clear the filters.</div>
+  </div>
 
   <section class="about" id="about">
     <div class="avatar" aria-hidden="true">MX</div>
@@ -334,6 +350,7 @@ var PSALMS = [
 ];
 
 var grid=document.getElementById('grid'), emptyEl=document.getElementById('empty'),
+    songFrame=document.getElementById('songFrame'),
     searchEl=document.getElementById('search'), chipsEl=document.getElementById('chips'),
     player=document.getElementById('player'), playerTitle=document.getElementById('playerTitle'),
     playerSub=document.getElementById('playerSub'), embedWrap=document.getElementById('embedWrap'),
@@ -358,6 +375,7 @@ function excerpt(p){ return p.verses.map(function(v){return v[1];}).join(' '); }
 
 function render(){
   var q=(searchEl.value||'').trim().toLowerCase();
+  if(songFrame) songFrame.scrollTop=0;
   grid.innerHTML='';
   var shown=0;
   PSALMS.forEach(function(p){
