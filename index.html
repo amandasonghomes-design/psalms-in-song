@@ -237,7 +237,7 @@ body.has-player{padding-bottom:196px}
   <div class="section-head" id="psalms">
     <div>
       <h2>The First Thirty Psalms</h2>
-      <p>Each card pairs the Scripture with Michael's song for that Psalm. Press play and the song starts right here — it keeps playing at the bottom of the page while you read the verses.</p>
+      <p>Each card pairs the Scripture with Michael's song for that Psalm. Press play and the song starts right here — it plays once through at the bottom of the page while you read the verses, then stops.</p>
     </div>
   </div>
 
@@ -308,38 +308,40 @@ body.has-player{padding-bottom:196px}
 
 <script>
 var SUNO = "https://suno.com/@mjxiong2009";
-/* Each Psalm's own song on Suno (song-page ID). Played in-page via Suno's embed player. */
+/* Each Psalm's own song on Suno (song-page ID). Played in-page via Suno's embed player.
+   dur = the song's true length in seconds, from Suno's own song data — the page
+   counts it down so each song plays once and then stops (see finishPlayback). */
 var SONGS = {
-1:{id:"7068925a-8300-4b26-adef-34d51b5199bf",title:"Blessed Is The One"},
-2:{id:"21f55572-dd63-430d-a000-d81eb6925bb7",title:"Kiss The Son"},
-3:{id:"b4f016c6-4ec3-4410-afb4-664d755c03ee",title:"Shelter Over Me"},
-4:{id:"106d65e6-7734-4532-ba8b-82aa9cbf65e7",title:"You Are My Peace"},
-5:{id:"e88a2ef2-2e9d-4044-bc56-886d4b512e0f",title:"Listen to My Words"},
-6:{id:"0da84353-0c34-4c93-8cbc-218fd0c40621",title:"Have Mercy On Me"},
-7:{id:"0c2d7ac1-0aa5-4d77-ad25-7a045748e726",title:"Refuge and Shield"},
-8:{id:"ff27225a-38cf-47c5-9aa6-a108481b0a40",title:"Majestic Name"},
-9:{id:"5fd79ceb-ad49-4f0c-bc82-972477c98bc8",title:"Praise Rising"},
-10:{id:"8e7159c8-d615-45bd-adaa-cdcfe5946aab",title:"Rise O Lord"},
-11:{id:"4cd5c0b8-262c-49be-bb42-806ae0a174a7",title:"Holy Temple"},
-12:{id:"006ade38-32e8-4655-a115-73e76402bc2f",title:"Silver Words"},
-13:{id:"dd6f0abb-769d-493e-a8ce-559439182184",title:"Open My Eyes"},
-14:{id:"9e3c66b4-189d-446f-8955-4987f850a88a",title:"No One Seeking"},
-15:{id:"6bf20b9f-81fc-4343-8556-4f3c1b2e052f",title:"Who May Dwell"},
-16:{id:"73972848-828f-4753-b80f-b95a2db42cb6",title:"Keep Me Safe"},
-17:{id:"14d9f996-2d19-4e33-86c2-7ab33e58f411",title:"Shadow of Your Wings"},
-18:{id:"0413ae43-8685-42e1-8643-f488fd406b77",title:"You are my strength"},
-19:{id:"87666939-c25c-46e3-80fe-e40a757e3243",title:"The Heavens Declare"},
-20:{id:"477389ce-34a6-41c8-82dc-d49cacfb387a",title:"Lift My Banner"},
-21:{id:"f71411e4-225f-4f83-9d7a-c6bfea16aeac",title:"Rejoices in your strength"},
-22:{id:"c9853537-e443-48bc-85b6-29168bbd69fc",title:"Morning Answer"},
-23:{id:"33a0bab5-f05d-41d0-b247-01b3f1a4e78d",title:"The LORD Is My Shepherd",altId:"d222ba99-a56a-4ca7-8e63-b77c3b77de47",altTitle:"Green Pasture Road"},
-24:{id:"2ac151a8-c474-4aa5-ad01-379a06d86350",title:"The Earth Is Yours"},
-25:{id:"b3968d26-d048-4e7e-8dbc-a5f8caee5761",title:"I Trust in You"},
-26:{id:"ca41e11e-9e1e-4d79-b0bc-6a8f83b90e41",title:"Walk In Integrity"},
-27:{id:"6a19a7ed-f9d8-4248-a4a0-42993724b529",title:"You Are My Light"},
-28:{id:"4b0fcd2b-305d-4900-a574-f9c20c343b91",title:"Lift My Hands"},
-29:{id:"5685fa74-7e15-4d14-9f3b-46bbbccfffef",title:"Voice On The Waters"},
-30:{id:"3ac2aeba-bf08-4e7f-a1db-695f839fae09",title:"Ashes to Dancing"}
+1:{id:"7068925a-8300-4b26-adef-34d51b5199bf",dur:215,title:"Blessed Is The One"},
+2:{id:"21f55572-dd63-430d-a000-d81eb6925bb7",dur:233,title:"Kiss The Son"},
+3:{id:"b4f016c6-4ec3-4410-afb4-664d755c03ee",dur:235,title:"Shelter Over Me"},
+4:{id:"106d65e6-7734-4532-ba8b-82aa9cbf65e7",dur:198,title:"You Are My Peace"},
+5:{id:"e88a2ef2-2e9d-4044-bc56-886d4b512e0f",dur:206,title:"Listen to My Words"},
+6:{id:"0da84353-0c34-4c93-8cbc-218fd0c40621",dur:250,title:"Have Mercy On Me"},
+7:{id:"0c2d7ac1-0aa5-4d77-ad25-7a045748e726",dur:225,title:"Refuge and Shield"},
+8:{id:"ff27225a-38cf-47c5-9aa6-a108481b0a40",dur:209,title:"Majestic Name"},
+9:{id:"5fd79ceb-ad49-4f0c-bc82-972477c98bc8",dur:239,title:"Praise Rising"},
+10:{id:"8e7159c8-d615-45bd-adaa-cdcfe5946aab",dur:270,title:"Rise O Lord"},
+11:{id:"4cd5c0b8-262c-49be-bb42-806ae0a174a7",dur:217,title:"Holy Temple"},
+12:{id:"006ade38-32e8-4655-a115-73e76402bc2f",dur:249,title:"Silver Words"},
+13:{id:"dd6f0abb-769d-493e-a8ce-559439182184",dur:224,title:"Open My Eyes"},
+14:{id:"9e3c66b4-189d-446f-8955-4987f850a88a",dur:218,title:"No One Seeking"},
+15:{id:"6bf20b9f-81fc-4343-8556-4f3c1b2e052f",dur:238,title:"Who May Dwell"},
+16:{id:"73972848-828f-4753-b80f-b95a2db42cb6",dur:230,title:"Keep Me Safe"},
+17:{id:"14d9f996-2d19-4e33-86c2-7ab33e58f411",dur:259,title:"Shadow of Your Wings"},
+18:{id:"0413ae43-8685-42e1-8643-f488fd406b77",dur:235,title:"You are my strength"},
+19:{id:"87666939-c25c-46e3-80fe-e40a757e3243",dur:237,title:"The Heavens Declare"},
+20:{id:"477389ce-34a6-41c8-82dc-d49cacfb387a",dur:195,title:"Lift My Banner"},
+21:{id:"f71411e4-225f-4f83-9d7a-c6bfea16aeac",dur:215,title:"Rejoices in your strength"},
+22:{id:"c9853537-e443-48bc-85b6-29168bbd69fc",dur:254,title:"Morning Answer"},
+23:{id:"33a0bab5-f05d-41d0-b247-01b3f1a4e78d",dur:230,title:"The LORD Is My Shepherd",altId:"d222ba99-a56a-4ca7-8e63-b77c3b77de47",altDur:244,altTitle:"Green Pasture Road"},
+24:{id:"2ac151a8-c474-4aa5-ad01-379a06d86350",dur:246,title:"The Earth Is Yours"},
+25:{id:"b3968d26-d048-4e7e-8dbc-a5f8caee5761",dur:208,title:"I Trust in You"},
+26:{id:"ca41e11e-9e1e-4d79-b0bc-6a8f83b90e41",dur:249,title:"Walk In Integrity"},
+27:{id:"6a19a7ed-f9d8-4248-a4a0-42993724b529",dur:200,title:"You Are My Light"},
+28:{id:"4b0fcd2b-305d-4900-a574-f9c20c343b91",dur:229,title:"Lift My Hands"},
+29:{id:"5685fa74-7e15-4d14-9f3b-46bbbccfffef",dur:205,title:"Voice On The Waters"},
+30:{id:"3ac2aeba-bf08-4e7f-a1db-695f839fae09",dur:282,title:"Ashes to Dancing"}
 };
 var PSALMS = [
 {n:1,t:"Blessed by the Stream",theme:"Blessing",ref:"Psalm 1:1–3",verses:[[1,"Blessed is the one who does not walk in step with the wicked or stand in the way that sinners take or sit in the company of mockers,"],[2,"but whose delight is in the law of the Lord, and who meditates on his law day and night."],[3,"That person is like a tree planted by streams of water, which yields its fruit in season and whose leaf does not wither — whatever they do prospers."]]},
@@ -384,6 +386,7 @@ var grid=document.getElementById('grid'), emptyEl=document.getElementById('empty
     modalTitle=document.getElementById('modalTitle'), modalRef=document.getElementById('modalRef'),
     modalVerses=document.getElementById('modalVerses'), modalPlay=document.getElementById('modalPlay');
 var activeTheme='All', modalPsalm=null, nowKey=null, overlayTimers=[];
+var endTimer=null, nowId=null, nowLabel='';
 
 var themes=['All'].concat(Array.from(new Set(PSALMS.map(function(p){return p.theme;}))));
 themes.forEach(function(th){
@@ -451,6 +454,9 @@ function play(p, alt){
   var s=SONGS[p.n]; if(!s) return;
   var id = alt ? s.altId : s.id;
   var songTitle = alt ? s.altTitle : s.title;
+  var dur = alt ? s.altDur : s.dur;
+  if(endTimer){ clearTimeout(endTimer); endTimer=null; }
+  nowId=id; nowLabel='Psalm '+p.n+': '+songTitle;
   nowKey = p.n + (alt ? '-alt' : '');
   playerTitle.textContent='Psalm '+p.n+' — '+songTitle;
   playerSub.textContent='Michael Xiong • playing here — keep reading while you listen';
@@ -473,6 +479,25 @@ function play(p, alt){
   var frame=embedWrap.querySelector('iframe');
   frame.addEventListener('load',function(){
     overlayTimers.push(setTimeout(hideOverlay, 1100));
+    /* PLAY ONCE, THEN STOP. The looping is Suno's embed, not this page:
+       the embed's player defaults to "continuous play", and with a
+       one-song queue its end-of-song handler restarts the same song
+       forever. The embed reads only ?autoplay from its address — there
+       is no loop/repeat/continuous parameter, and it sends the parent
+       page no playback events (cross-origin), so the loop cannot be
+       switched off from outside. Instead, this page knows each song's
+       true length (dur, from Suno's own song data) and counts it down
+       from the moment the embed's autoplay starts (~1s after load,
+       plus a small grace for buffering). At the end it swaps in a
+       fresh embed WITHOUT autoplay: the player sits stopped at the
+       start of the song, and nothing plays again unless the visitor
+       taps play on purpose. Note: pausing inside the embed can't be
+       seen from here, so the countdown keeps wall-clock time — a long
+       pause can make the stopped player appear before the song's end,
+       and one tap on Play starts it again. */
+    if(dur){
+      endTimer=setTimeout(finishPlayback, 1100 + dur*1000 + 700);
+    }
   });
   player.classList.add('show');
   document.body.classList.add('has-player');
@@ -482,7 +507,23 @@ function play(p, alt){
     b.innerHTML = on ? '♪ Playing' : '▶ Play';
   });
 }
+function finishPlayback(){
+  /* The song has played once, all the way through. Reload the embed
+     with no autoplay flag so it sits stopped at 0:00 — its own Play
+     button is there if the visitor wants to hear it again on purpose,
+     but the song can never loop back and restart by itself. */
+  endTimer=null;
+  if(!nowId) return;
+  clearOverlayTimers();
+  hideOverlay();
+  embedWrap.innerHTML='<iframe src="https://suno.com/embed/'+nowId+'" title="Suno player — '+nowLabel+' (finished)" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="eager"></iframe>';
+  playerSub.textContent='Michael Xiong • finished — tap play in the player to hear it again';
+  nowKey=null;
+  document.querySelectorAll('.play-btn[data-song]').forEach(function(b){ b.classList.remove('playing'); b.innerHTML='▶ Play'; });
+}
 function stopPlayer(){
+  if(endTimer){ clearTimeout(endTimer); endTimer=null; }
+  nowId=null;
   clearOverlayTimers();
   hideOverlay();
   player.classList.remove('show');
