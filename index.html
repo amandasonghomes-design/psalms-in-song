@@ -82,10 +82,10 @@ h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif}
 .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
 
 /* GRID */
-.grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:20px}
-@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
-@media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 4px 18px rgba(47,74,107,.07);display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 4px 18px rgba(47,74,107,.07);display:flex;flex-direction:column;gap:10px;min-width:0}
 .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .psalm-num{font-family:"Cormorant Garamond",serif;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .theme{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:#fdf3d7;color:#8a6414;border-radius:999px;padding:5px 10px;white-space:nowrap}
@@ -93,9 +93,13 @@ h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif}
 .card h3{font-size:26px;margin:0;line-height:1.1;font-weight:600}
 .card blockquote{margin:0;font-family:"Cormorant Garamond",serif;font-size:18.5px;font-style:italic;line-height:1.45;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .card .ref{font-size:13.5px;color:var(--gold);font-weight:600}
-.card-actions{margin-top:auto;display:flex;gap:8px;padding-top:6px}
-.play-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#d9a84e,#b8862f);color:#fff;border:0;border-radius:999px;padding:11px 14px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}
-.read-btn{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 16px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}
+.card-actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:6px;min-width:0}
+.song-line{display:flex;align-items:center;gap:8px;min-width:0}
+.song-name{flex:1;min-width:0;font-size:14.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-name .v2{color:var(--gold);font-weight:600;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;margin-right:6px}
+.play-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#d9a84e,#b8862f);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;min-width:104px}
+.play-btn.playing{background:var(--sky-deep)}
+.read-btn{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .empty{display:none;text-align:center;padding:40px 16px;color:var(--ink-soft)}
 
 /* ABOUT */
@@ -108,8 +112,9 @@ footer{text-align:center;color:var(--ink-soft);font-size:14px;padding:30px 18px 
 footer .serif{font-size:19px;color:var(--gold);font-style:italic}
 
 /* PLAYER BAR */
-.player{position:fixed;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;background:var(--paper-solid);border:1px solid var(--gold-pale);border-radius:16px;box-shadow:0 16px 44px rgba(30,46,74,.28);padding:12px 14px;display:none;align-items:center;gap:12px;max-width:860px;margin:0 auto}
+.player{position:fixed;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;background:var(--paper-solid);border:1px solid var(--gold-pale);border-radius:16px;box-shadow:0 16px 44px rgba(30,46,74,.28);padding:12px 14px;display:none;flex-direction:column;gap:10px;max-width:860px;margin:0 auto}
 .player.show{display:flex}
+.player-top{display:flex;align-items:center;gap:12px}
 .player .disc{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f7e7bd,#b8862f);display:flex;align-items:center;justify-content:center;color:#fff}
 .player.show .disc{animation:spin 7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -117,8 +122,12 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
 .player-info{flex:1;min-width:0}
 .player-info b{display:block;font-family:"Cormorant Garamond",serif;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .player-info span{font-size:13px;color:var(--ink-soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player .btn{padding:10px 16px;font-size:14px}
+.embed-wrap{border-radius:12px;overflow:hidden;background:#0b1220;line-height:0}
+.embed-wrap iframe{width:100%;height:150px;border:0;display:block}
+@media(min-width:640px){.embed-wrap iframe{height:170px}}
 .player-close{background:transparent;border:0;font-size:22px;color:var(--ink-soft);cursor:pointer;width:44px;height:44px;flex:none}
+body.has-player{padding-bottom:290px}
+@media(min-width:640px){body.has-player{padding-bottom:310px}}
 
 /* MODAL */
 .modal-back{position:fixed;inset:0;background:rgba(20,32,52,.55);backdrop-filter:blur(4px);z-index:60;display:none;align-items:flex-end;justify-content:center}
@@ -162,12 +171,12 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
     </div>
 
     <div class="hero-ctas">
-      <a class="btn btn-gold" href="#psalms">▶ &nbsp;Start Listening — Psalms 1–30</a>
-      <a class="btn btn-ghost" href="https://suno.com/@mjxiong2009" target="_blank" rel="noopener">Open Michael on Suno ↗</a>
+      <button class="btn btn-gold" data-play="23" type="button">▶ &nbsp;Play Psalm 23 — Right Here</button>
+      <a class="btn btn-ghost" href="#psalms">Browse Psalms 1–30</a>
     </div>
 
     <div class="stats">
-      <span class="stat"><b>140</b> songs on Suno</span>
+      <span class="stat"><b>140</b> songs by Michael</span>
       <span class="stat"><b>150</b> Psalms in the Bible</span>
       <span class="stat"><b>30</b> Psalms featured here</span>
     </div>
@@ -184,16 +193,17 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
       <p class="ref" style="color:var(--gold);font-weight:600;margin-top:8px">Psalm 23:1–3 (NIV)</p>
     </div>
     <div class="spot-actions">
-      <button class="btn btn-gold" data-play="23" type="button">♪ &nbsp;Listen on Suno ↗</button>
+      <button class="btn btn-gold" data-play="23" type="button">▶ &nbsp;Play “The LORD Is My Shepherd”</button>
+      <button class="btn btn-ghost" data-play-alt="23" type="button">▶ &nbsp;Play Version 2 — “Green Pasture Road”</button>
       <button class="btn btn-ghost" data-read="23" type="button">Read Psalm 23</button>
-      <p class="note">Every song lives on Michael's Suno page — tap Listen on Suno to open it there. No Suno account is needed to listen.</p>
+      <p class="note">Press play and the song starts right here on this page — it keeps playing in the player at the bottom while you read. No Suno account is needed to listen.</p>
     </div>
   </section>
 
   <div class="section-head" id="psalms">
     <div>
       <h2>The First Thirty Psalms</h2>
-      <p>Each card pairs the Scripture with Michael's song for that Psalm. Read the verses here, then tap “Listen on Suno” to hear the song on his Suno page.</p>
+      <p>Each card pairs the Scripture with Michael's song for that Psalm. Press play and the song starts right here — it keeps playing at the bottom of the page while you read the verses.</p>
     </div>
   </div>
 
@@ -216,7 +226,7 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
       <h2>About Michael Xiong</h2>
       <p>Michael Xiong is writing and recording a worship song for every Psalm in the Bible — all 150 of them. Working with Suno, he has already shared <strong>140 songs</strong> on his profile as <strong>@mjxiong2009</strong>, each one rooted in the words of its Psalm.</p>
       <p>This site gathers the first thirty, pairing each song with the Scripture behind it — so you can pray, worship, and reflect with the Word open in front of you.</p>
-      <a class="btn btn-gold" href="https://suno.com/@mjxiong2009" target="_blank" rel="noopener">♪ &nbsp;Hear All 140 Songs on Suno ↗</a>
+      <a class="btn btn-gold" href="https://suno.com/@mjxiong2009" target="_blank" rel="noopener">♪ &nbsp;Browse All 140 Songs on Suno ↗</a>
     </div>
   </section>
 
@@ -228,15 +238,17 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
   Scripture quotations are from the Holy Bible, New International Version® (NIV®), excerpted for devotion.
 </footer>
 
-<!-- Now-playing bar -->
-<div class="player" id="player" role="region" aria-label="Now selected song">
-  <div class="disc" aria-hidden="true">♪</div>
-  <div class="player-info">
-    <b id="playerTitle">Psalm 23 — The Lord Is My Shepherd</b>
-    <span id="playerSub">Michael Xiong • @mjxiong2009 on Suno</span>
+<!-- Now-playing bar with the embedded Suno player -->
+<div class="player" id="player" role="region" aria-label="Now playing">
+  <div class="player-top">
+    <div class="disc" aria-hidden="true">♪</div>
+    <div class="player-info">
+      <b id="playerTitle">Psalm 23 — The LORD Is My Shepherd</b>
+      <span id="playerSub">Michael Xiong • playing here — keep reading while you listen</span>
+    </div>
+    <button class="player-close" id="playerClose" type="button" aria-label="Close player">×</button>
   </div>
-  <a class="btn btn-gold" id="playerLink" href="https://suno.com/@mjxiong2009" target="_blank" rel="noopener">Listen on Suno ↗</a>
-  <button class="player-close" id="playerClose" type="button" aria-label="Close player bar">×</button>
+  <div class="embed-wrap" id="embedWrap"></div>
 </div>
 
 <!-- Reading modal -->
@@ -247,7 +259,7 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
     <p class="ref" id="modalRef" style="color:var(--gold);font-weight:600"></p>
     <div class="verses" id="modalVerses"></div>
     <div class="modal-actions">
-      <button class="btn btn-gold" id="modalPlay" type="button">♪ &nbsp;Listen to This Song on Suno ↗</button>
+      <button class="btn btn-gold" id="modalPlay" type="button">▶ &nbsp;Play This Song Here</button>
       <button class="btn btn-ghost" id="modalClose" type="button">Close</button>
     </div>
   </div>
@@ -255,6 +267,39 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
 
 <script>
 var SUNO = "https://suno.com/@mjxiong2009";
+/* Each Psalm's own song on Suno (song-page ID). Played in-page via Suno's embed player. */
+var SONGS = {
+1:{id:"7068925a-8300-4b26-adef-34d51b5199bf",title:"Blessed Is The One"},
+2:{id:"21f55572-dd63-430d-a000-d81eb6925bb7",title:"Kiss The Son"},
+3:{id:"b4f016c6-4ec3-4410-afb4-664d755c03ee",title:"Shelter Over Me"},
+4:{id:"106d65e6-7734-4532-ba8b-82aa9cbf65e7",title:"You Are My Peace"},
+5:{id:"e88a2ef2-2e9d-4044-bc56-886d4b512e0f",title:"Listen to My Words"},
+6:{id:"0da84353-0c34-4c93-8cbc-218fd0c40621",title:"Have Mercy On Me"},
+7:{id:"0c2d7ac1-0aa5-4d77-ad25-7a045748e726",title:"Refuge and Shield"},
+8:{id:"ff27225a-38cf-47c5-9aa6-a108481b0a40",title:"Majestic Name"},
+9:{id:"5fd79ceb-ad49-4f0c-bc82-972477c98bc8",title:"Praise Rising"},
+10:{id:"8e7159c8-d615-45bd-adaa-cdcfe5946aab",title:"Rise O Lord"},
+11:{id:"4cd5c0b8-262c-49be-bb42-806ae0a174a7",title:"Holy Temple"},
+12:{id:"006ade38-32e8-4655-a115-73e76402bc2f",title:"Silver Words"},
+13:{id:"dd6f0abb-769d-493e-a8ce-559439182184",title:"Open My Eyes"},
+14:{id:"9e3c66b4-189d-446f-8955-4987f850a88a",title:"No One Seeking"},
+15:{id:"6bf20b9f-81fc-4343-8556-4f3c1b2e052f",title:"Who May Dwell"},
+16:{id:"73972848-828f-4753-b80f-b95a2db42cb6",title:"Keep Me Safe"},
+17:{id:"14d9f996-2d19-4e33-86c2-7ab33e58f411",title:"Shadow of Your Wings"},
+18:{id:"0413ae43-8685-42e1-8643-f488fd406b77",title:"You are my strength"},
+19:{id:"87666939-c25c-46e3-80fe-e40a757e3243",title:"The Heavens Declare"},
+20:{id:"477389ce-34a6-41c8-82dc-d49cacfb387a",title:"Lift My Banner"},
+21:{id:"f71411e4-225f-4f83-9d7a-c6bfea16aeac",title:"Rejoices in your strength"},
+22:{id:"c9853537-e443-48bc-85b6-29168bbd69fc",title:"Morning Answer"},
+23:{id:"33a0bab5-f05d-41d0-b247-01b3f1a4e78d",title:"The LORD Is My Shepherd",altId:"d222ba99-a56a-4ca7-8e63-b77c3b77de47",altTitle:"Green Pasture Road"},
+24:{id:"2ac151a8-c474-4aa5-ad01-379a06d86350",title:"The Earth Is Yours"},
+25:{id:"b3968d26-d048-4e7e-8dbc-a5f8caee5761",title:"I Trust in You"},
+26:{id:"ca41e11e-9e1e-4d79-b0bc-6a8f83b90e41",title:"Walk In Integrity"},
+27:{id:"6a19a7ed-f9d8-4248-a4a0-42993724b529",title:"You Are My Light"},
+28:{id:"4b0fcd2b-305d-4900-a574-f9c20c343b91",title:"Lift My Hands"},
+29:{id:"5685fa74-7e15-4d14-9f3b-46bbbccfffef",title:"Voice On The Waters"},
+30:{id:"3ac2aeba-bf08-4e7f-a1db-695f839fae09",title:"Ashes to Dancing"}
+};
 var PSALMS = [
 {n:1,t:"Blessed by the Stream",theme:"Blessing",ref:"Psalm 1:1–3",verses:[[1,"Blessed is the one who does not walk in step with the wicked or stand in the way that sinners take or sit in the company of mockers,"],[2,"but whose delight is in the law of the Lord, and who meditates on his law day and night."],[3,"That person is like a tree planted by streams of water, which yields its fruit in season and whose leaf does not wither — whatever they do prospers."]]},
 {n:2,t:"The Anointed King",theme:"Trust",ref:"Psalm 2:7–12",verses:[[7,"I will proclaim the Lord's decree: He said to me, “You are my son; today I have become your father.”"],[11,"Serve the Lord with fear and celebrate his rule with trembling."],[12,"Blessed are all who take refuge in him."]]},
@@ -291,11 +336,11 @@ var PSALMS = [
 var grid=document.getElementById('grid'), emptyEl=document.getElementById('empty'),
     searchEl=document.getElementById('search'), chipsEl=document.getElementById('chips'),
     player=document.getElementById('player'), playerTitle=document.getElementById('playerTitle'),
-    playerSub=document.getElementById('playerSub'), playerLink=document.getElementById('playerLink'),
+    playerSub=document.getElementById('playerSub'), embedWrap=document.getElementById('embedWrap'),
     modalBack=document.getElementById('modalBack'), modalNum=document.getElementById('modalNum'),
     modalTitle=document.getElementById('modalTitle'), modalRef=document.getElementById('modalRef'),
     modalVerses=document.getElementById('modalVerses'), modalPlay=document.getElementById('modalPlay');
-var activeTheme='All', modalPsalm=null;
+var activeTheme='All', modalPsalm=null, nowKey=null;
 
 var themes=['All'].concat(Array.from(new Set(PSALMS.map(function(p){return p.theme;}))));
 themes.forEach(function(th){
@@ -320,14 +365,24 @@ function render(){
     var hay=('psalm '+p.n+' '+p.t+' '+p.theme+' '+excerpt(p)).toLowerCase();
     if(q && hay.indexOf(q)===-1) return;
     shown++;
+    var s=SONGS[p.n];
+    var lines='<div class="song-line"><span class="song-name">“'+s.title+'”</span>'
+      +'<button class="play-btn" type="button" data-song="'+p.n+'">▶ Play</button></div>';
+    if(s.altId){
+      lines+='<div class="song-line"><span class="song-name"><span class="v2">Version 2</span>“'+s.altTitle+'”</span>'
+        +'<button class="play-btn" type="button" data-song="'+p.n+'-alt">▶ Play</button></div>';
+    }
     var card=document.createElement('article'); card.className='card';
     card.innerHTML='<div class="card-top"><span class="psalm-num">Psalm '+p.n+'</span><span class="theme">'+p.theme+'</span></div>'
       +'<h3>'+p.t+'</h3>'
       +'<blockquote>“'+excerpt(p)+'”</blockquote>'
       +'<div class="ref">'+p.ref+'</div>'
-      +'<div class="card-actions"><button class="play-btn" type="button">♪ Listen on Suno ↗</button>'
-      +'<button class="read-btn" type="button">Read</button></div>';
-    card.querySelector('.play-btn').addEventListener('click',function(){ play(p); });
+      +'<div class="card-actions">'+lines
+      +'<button class="read-btn" type="button">Read the Psalm</button></div>';
+    card.querySelectorAll('.play-btn').forEach(function(b){
+      if(b.getAttribute('data-song')===nowKey){ b.classList.add('playing'); b.innerHTML='♪ Playing'; }
+      b.addEventListener('click',function(){ play(p, b.getAttribute('data-song').indexOf('-alt')>-1); });
+    });
     card.querySelector('.read-btn').addEventListener('click',function(){ openRead(p); });
     grid.appendChild(card);
   });
@@ -335,12 +390,31 @@ function render(){
 }
 searchEl.addEventListener('input',render);
 
-function play(p){
-  playerTitle.textContent='Psalm '+p.n+' — '+p.t;
-  playerSub.textContent='Michael Xiong • @mjxiong2009 on Suno';
-  playerLink.href=SUNO;
+function play(p, alt){
+  var s=SONGS[p.n]; if(!s) return;
+  var id = alt ? s.altId : s.id;
+  var songTitle = alt ? s.altTitle : s.title;
+  nowKey = p.n + (alt ? '-alt' : '');
+  playerTitle.textContent='Psalm '+p.n+' — '+songTitle;
+  playerSub.textContent='Michael Xiong • playing here — keep reading while you listen';
+  /* Load (or swap) the Suno embed player in the fixed bottom bar. The iframe
+     lives outside the grid and modal, so the song keeps playing while the
+     visitor scrolls, searches, filters, or reads a Psalm. */
+  embedWrap.innerHTML='<iframe src="https://suno.com/embed/'+id+'" title="Suno player — Psalm '+p.n+': '+songTitle+'" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="eager"></iframe>';
   player.classList.add('show');
-  window.open(SUNO,'_blank','noopener');
+  document.body.classList.add('has-player');
+  document.querySelectorAll('.play-btn[data-song]').forEach(function(b){
+    var on = b.getAttribute('data-song')===nowKey;
+    b.classList.toggle('playing', on);
+    b.innerHTML = on ? '♪ Playing' : '▶ Play';
+  });
+}
+function stopPlayer(){
+  player.classList.remove('show');
+  document.body.classList.remove('has-player');
+  embedWrap.innerHTML='';
+  nowKey=null;
+  document.querySelectorAll('.play-btn[data-song]').forEach(function(b){ b.classList.remove('playing'); b.innerHTML='▶ Play'; });
 }
 function openRead(p){
   modalPsalm=p;
@@ -353,11 +427,14 @@ function openRead(p){
 modalPlay.addEventListener('click',function(){ if(modalPsalm){ modalBack.classList.remove('show'); play(modalPsalm); }});
 document.getElementById('modalClose').addEventListener('click',function(){ modalBack.classList.remove('show'); });
 modalBack.addEventListener('click',function(e){ if(e.target===modalBack) modalBack.classList.remove('show'); });
-document.getElementById('playerClose').addEventListener('click',function(){ player.classList.remove('show'); });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ modalBack.classList.remove('show'); player.classList.remove('show'); }});
+document.getElementById('playerClose').addEventListener('click',stopPlayer);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ modalBack.classList.remove('show'); }});
 
 document.querySelectorAll('[data-play]').forEach(function(b){
-  b.addEventListener('click',function(){ var p=PSALMS.find(function(x){return x.n==+b.getAttribute('data-play');}); if(p) play(p); });
+  b.addEventListener('click',function(){ var p=PSALMS.find(function(x){return x.n==+b.getAttribute('data-play');}); if(p) play(p,false); });
+});
+document.querySelectorAll('[data-play-alt]').forEach(function(b){
+  b.addEventListener('click',function(){ var p=PSALMS.find(function(x){return x.n==+b.getAttribute('data-play-alt');}); if(p) play(p,true); });
 });
 document.querySelectorAll('[data-read]').forEach(function(b){
   b.addEventListener('click',function(){ var p=PSALMS.find(function(x){return x.n==+b.getAttribute('data-read');}); if(p) openRead(p); });
