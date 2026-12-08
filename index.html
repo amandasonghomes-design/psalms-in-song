@@ -134,13 +134,32 @@ footer .serif{font-size:19px;color:var(--gold);font-style:italic}
    On phones it simply takes the screen width minus the side margins.
    The iframe lives in this one fixed bar and is never reloaded while it
    sits there, so the song keeps playing while the visitor scrolls,
-   searches, or reads. */
+   searches, or reads. While the embed starts, a "Now Playing" cover
+   (pause badge + equalizer, no play button) hides the embed's own play
+   button, so one tap on a card is all anyone ever needs. */
 .player{position:fixed;left:12px;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;background:var(--paper-solid);border:1px solid var(--gold-pale);border-radius:12px;box-shadow:0 10px 28px rgba(30,46,74,.24);padding:6px;display:none;max-width:500px;margin:0 auto}
 .player.show{display:block}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .embed-wrap{border-radius:8px;overflow:hidden;background:#0b1220;line-height:0}
 .embed-wrap iframe{display:block;width:100%;height:148px;border:0}
+/* STARTING OVERLAY — the moment a visitor taps Play, this cover sits over
+   the embed so the first thing they see is a PLAYING player: a pause badge
+   and moving equalizer bars, never a play button to tap again. Underneath,
+   the embed is autoplaying; once it has had its ~1 second to start, the
+   cover fades away and the real player is already playing, showing its own
+   pause button. Tapping pause there brings its play button back, as usual. */
+.player-overlay{position:absolute;inset:6px;z-index:1;border-radius:8px;background:#0b1220;color:#eef3fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;opacity:1;transition:opacity .45s ease}
+.player-overlay.hide{opacity:0;pointer-events:none}
+.ov-badge{width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#d9a84e,#b8862f);display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 18px rgba(184,134,47,.45)}
+.ov-badge span{width:6px;height:20px;background:#fff;border-radius:2px;display:block}
+.ov-eq{display:flex;gap:5px;align-items:flex-end;height:22px}
+.ov-eq span{width:5px;height:100%;background:var(--gold-light);border-radius:3px;transform-origin:bottom;animation:ovEq .9s ease-in-out infinite}
+.ov-eq span:nth-child(1){animation-delay:0s}.ov-eq span:nth-child(2){animation-delay:.15s}.ov-eq span:nth-child(3){animation-delay:.3s}.ov-eq span:nth-child(4){animation-delay:.45s}.ov-eq span:nth-child(5){animation-delay:.6s}
+@keyframes ovEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.ov-now{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light)}
+.ov-title{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;line-height:1.15}
+@media (prefers-reduced-motion: reduce){.ov-eq span{animation:none;transform:scaleY(.7)}.player-overlay{transition:none}}
 .player-close{position:absolute;top:-11px;right:8px;z-index:2;width:30px;height:30px;border-radius:50%;background:var(--paper-solid);border:1px solid var(--gold-pale);box-shadow:0 4px 12px rgba(30,46,74,.25);font-size:17px;line-height:1;color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 body.has-player{padding-bottom:196px}
 
@@ -263,6 +282,14 @@ body.has-player{padding-bottom:196px}
   </div>
   <button class="player-close" id="playerClose" type="button" aria-label="Close player">×</button>
   <div class="embed-wrap" id="embedWrap"></div>
+  <div class="player-overlay hide" id="playerOverlay" aria-hidden="true">
+    <div class="ov-badge"><span></span><span></span></div>
+    <div class="ov-eq"><span></span><span></span><span></span><span></span><span></span></div>
+    <div>
+      <div class="ov-now">Now Playing</div>
+      <div class="ov-title" id="overlayTitle">Psalm 23 — The LORD Is My Shepherd</div>
+    </div>
+  </div>
 </div>
 
 <!-- Reading modal -->
@@ -352,10 +379,11 @@ var grid=document.getElementById('grid'), emptyEl=document.getElementById('empty
     searchEl=document.getElementById('search'), chipsEl=document.getElementById('chips'),
     player=document.getElementById('player'), playerTitle=document.getElementById('playerTitle'),
     playerSub=document.getElementById('playerSub'), embedWrap=document.getElementById('embedWrap'),
+    playerOverlay=document.getElementById('playerOverlay'), overlayTitle=document.getElementById('overlayTitle'),
     modalBack=document.getElementById('modalBack'), modalNum=document.getElementById('modalNum'),
     modalTitle=document.getElementById('modalTitle'), modalRef=document.getElementById('modalRef'),
     modalVerses=document.getElementById('modalVerses'), modalPlay=document.getElementById('modalPlay');
-var activeTheme='All', modalPsalm=null, nowKey=null;
+var activeTheme='All', modalPsalm=null, nowKey=null, overlayTimers=[];
 
 var themes=['All'].concat(Array.from(new Set(PSALMS.map(function(p){return p.theme;}))));
 themes.forEach(function(th){
@@ -406,6 +434,19 @@ function render(){
 }
 searchEl.addEventListener('input',render);
 
+function clearOverlayTimers(){ overlayTimers.forEach(function(t){ clearTimeout(t); }); overlayTimers=[]; }
+function hideOverlay(){ playerOverlay.classList.add('hide'); }
+function showOverlay(songTitle){
+  /* Show the "already playing" cover the instant Play is tapped: pause
+     badge + moving bars, and NO play button anywhere — so nobody thinks
+     they have to tap a second time while the song is starting. */
+  clearOverlayTimers();
+  overlayTitle.textContent=songTitle;
+  playerOverlay.classList.remove('hide');
+  /* Safety net: even if the embed is slow to report loading, lift the
+     cover after a few seconds so the real player is never stuck hidden. */
+  overlayTimers.push(setTimeout(hideOverlay, 4500));
+}
 function play(p, alt){
   var s=SONGS[p.n]; if(!s) return;
   var id = alt ? s.altId : s.id;
@@ -413,6 +454,7 @@ function play(p, alt){
   nowKey = p.n + (alt ? '-alt' : '');
   playerTitle.textContent='Psalm '+p.n+' — '+songTitle;
   playerSub.textContent='Michael Xiong • playing here — keep reading while you listen';
+  showOverlay('Psalm '+p.n+' — '+songTitle);
   /* Load (or swap) the Suno embed player in the fixed bottom bar. The iframe
      lives outside the grid and modal, so the song keeps playing while the
      visitor scrolls, searches, filters, or reads a Psalm.
@@ -424,6 +466,14 @@ function play(p, alt){
      created inside the visitor's click, and allow="autoplay" passes that
      click's permission through, so the browser lets the sound start. */
   embedWrap.innerHTML='<iframe src="https://suno.com/embed/'+id+'?autoplay=1" title="Suno player — Psalm '+p.n+': '+songTitle+'" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="eager"></iframe>';
+  /* Once the embed page itself has loaded, its autoplay starts the song
+     about a second later. Hold the "already playing" cover until then,
+     then fade it: the player revealed underneath is already playing and
+     shows its own pause button (tap it and its play button returns). */
+  var frame=embedWrap.querySelector('iframe');
+  frame.addEventListener('load',function(){
+    overlayTimers.push(setTimeout(hideOverlay, 1100));
+  });
   player.classList.add('show');
   document.body.classList.add('has-player');
   document.querySelectorAll('.play-btn[data-song]').forEach(function(b){
@@ -433,6 +483,8 @@ function play(p, alt){
   });
 }
 function stopPlayer(){
+  clearOverlayTimers();
+  hideOverlay();
   player.classList.remove('show');
   document.body.classList.remove('has-player');
   embedWrap.innerHTML='';
