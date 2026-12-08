@@ -126,25 +126,23 @@ footer{text-align:center;color:var(--ink-soft);font-size:14px;padding:30px 18px 
 footer .serif{font-size:19px;color:var(--gold);font-style:italic}
 
 /* PLAYER BAR */
-/* Why the bar stayed tall before: Suno's embed player has a fixed natural size
-   (about 148px tall at this width) and does not shrink when the iframe element
-   is made shorter — the play button, progress bar and logo were simply clipped
-   and the embed scrolled inside its own box, on top of our ~50px header row.
-   So now the iframe is rendered at Suno's natural 560x148 size and scaled to
-   half with a transform: the whole player — art, title, play button, progress —
-   stays visible and tappable in a window half as tall, with nothing clipped.
-   The old header row is gone (Suno's player already shows the song title),
-   which removes its ~50px too. The iframe still lives in this one fixed bar
-   and is never reloaded while it sits there, so the song keeps playing while
-   the visitor scrolls, searches, or reads. */
-.player{position:fixed;left:12px;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;background:var(--paper-solid);border:1px solid var(--gold-pale);border-radius:12px;box-shadow:0 10px 28px rgba(30,46,74,.24);padding:6px;display:none;max-width:320px;margin:0 auto}
+/* The Suno embed plays at its ORIGINAL full size — full height (148px),
+   artwork, title, play button and progress bar all big and easy to see,
+   nothing scaled down or clipped. Only the WIDTH is narrower than the
+   original ~860px bar: this bar is 500px wide (about 55%), centered at the
+   bottom of the screen, so it no longer stretches across the whole page.
+   On phones it simply takes the screen width minus the side margins.
+   The iframe lives in this one fixed bar and is never reloaded while it
+   sits there, so the song keeps playing while the visitor scrolls,
+   searches, or reads. */
+.player{position:fixed;left:12px;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;background:var(--paper-solid);border:1px solid var(--gold-pale);border-radius:12px;box-shadow:0 10px 28px rgba(30,46,74,.24);padding:6px;display:none;max-width:500px;margin:0 auto}
 .player.show{display:block}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.embed-wrap{border-radius:8px;overflow:hidden;background:#0b1220;line-height:0;height:74px;display:flex;justify-content:center}
-.embed-wrap iframe{flex:none;width:560px;height:148px;border:0;transform:scale(.5);transform-origin:center top}
+.embed-wrap{border-radius:8px;overflow:hidden;background:#0b1220;line-height:0}
+.embed-wrap iframe{display:block;width:100%;height:148px;border:0}
 .player-close{position:absolute;top:-11px;right:8px;z-index:2;width:30px;height:30px;border-radius:50%;background:var(--paper-solid);border:1px solid var(--gold-pale);box-shadow:0 4px 12px rgba(30,46,74,.25);font-size:17px;line-height:1;color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-body.has-player{padding-bottom:118px}
+body.has-player{padding-bottom:196px}
 
 /* MODAL */
 .modal-back{position:fixed;inset:0;background:rgba(20,32,52,.55);backdrop-filter:blur(4px);z-index:60;display:none;align-items:flex-end;justify-content:center}
@@ -417,8 +415,15 @@ function play(p, alt){
   playerSub.textContent='Michael Xiong • playing here — keep reading while you listen';
   /* Load (or swap) the Suno embed player in the fixed bottom bar. The iframe
      lives outside the grid and modal, so the song keeps playing while the
-     visitor scrolls, searches, filters, or reads a Psalm. */
-  embedWrap.innerHTML='<iframe src="https://suno.com/embed/'+id+'" title="Suno player — Psalm '+p.n+': '+songTitle+'" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="eager"></iframe>';
+     visitor scrolls, searches, filters, or reads a Psalm.
+     The ?autoplay=1 parameter is what makes ONE click enough: Suno's embed
+     player reads that flag from its own address and starts the song by
+     itself about a second after it loads — no second click on the player's
+     own Play button. (Verified in the embed's own code, which checks
+     autoplay=1/true and then calls playClip on the song.) The iframe is
+     created inside the visitor's click, and allow="autoplay" passes that
+     click's permission through, so the browser lets the sound start. */
+  embedWrap.innerHTML='<iframe src="https://suno.com/embed/'+id+'?autoplay=1" title="Suno player — Psalm '+p.n+': '+songTitle+'" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="eager"></iframe>';
   player.classList.add('show');
   document.body.classList.add('has-player');
   document.querySelectorAll('.play-btn[data-song]').forEach(function(b){
